@@ -4,6 +4,7 @@ Notable changes to IONIQ Tools (`ioniqApp`), newest first.
 
 ## Unreleased
 
+- New switch **Parked apps (Android Auto)** in `CarPlay & SSH`, off by default and experimental: official parked apps such as YouTube and Layby in wireless Android Auto while stationary or charging (addioCable `#199`). It is the same setting as addioCable's USB markers `aa-dhu-on` / `aa-dhu-off`, so both always agree. Driving restrictions are not touched. Needs addioCable v1.2.105-beta7 or newer.
 - A USB stick left in the car no longer collects logs at every start after an install, and looking for markers no longer starts programs for every file on it.
 - All-in-One stick: a setting for addioCable is applied at once and no longer waits for a log report that nobody asked for.
 

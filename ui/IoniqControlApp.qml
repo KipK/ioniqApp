@@ -216,6 +216,7 @@ Rectangle {
     property bool multitouch: false
     property bool tbtOnboard: false
     property int aaDpi: 0
+    property bool aaDhu: false
     property string sliMode: "off"
     property bool sliWatcher: false
     property string sliLastEvent: "none"
@@ -748,6 +749,7 @@ Rectangle {
             if (typeof d.multitouch === "boolean") multitouch = d.multitouch;
             if (typeof d.tbt_onboard === "boolean") tbtOnboard = d.tbt_onboard;
             if (typeof d.aa_dpi === "number") aaDpi = d.aa_dpi;
+            if (typeof d.aa_dhu === "boolean") aaDhu = d.aa_dhu;
             if (d.starkey) {
                 starKeyMode = d.starkey.mode || "off";
                 wheelKeyMode = d.starkey.wheel_mode || "off";
@@ -2204,6 +2206,17 @@ Rectangle {
                     { name: "180 / 200 / 280 DPI", desc: tr("180 = balanced; 200 = +20% space vs stock; 280 = larger text & icons.") }
                 ],
                 note: tr("Active wireless Android Auto reconnects automatically in ~2 seconds to apply the new scale (no reboot needed).")
+            };
+        }
+        if (key === "aa_dhu") {
+            return {
+                title: tr("Parked apps (Android Auto)"),
+                summary: tr("Shows official parked apps such as YouTube and Layby in Android Auto while you are stationary or charging. Experimental."),
+                options: [
+                    { name: tr("Enabled"), desc: tr("The car reports itself to Android Auto as Google's Desktop Head Unit. Driving restrictions are not touched: video stops as soon as the car moves.") },
+                    { name: tr("Disabled"), desc: tr("Factory behavior: Android Auto gets the car's own make and model.") }
+                ],
+                note: tr("Needs an addioCable version with this feature. If an app does not appear, forget the car in Android Auto on the phone and pair again. If it is still missing, restart the phone and the car's screen. Works only while Google accepts this name.")
             };
         }
         if (key === "fast_boot") {
@@ -4374,6 +4387,91 @@ Rectangle {
                         anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
                         anchors.leftMargin: 20; anchors.rightMargin: 20
                         height: 1; color: cDivider
+                    }
+                }
+                // Row 2i: Official parked apps in Android Auto (addioCable #199)
+                Rectangle {
+                    visible: cpInstalled
+                    width: parent.width; height: 96
+                    color: appRoot.helpTopic === "aa_dhu" ? cRailActiveBg : ((rowAaDhuHelpMa.pressed || rowAaDhuMa.pressed) ? cRowPressed : "transparent")
+                    Rectangle { visible: appRoot.helpTopic === "aa_dhu"; x: 0; y: 10; width: 4; height: parent.height - 20; radius: 2; color: cAccent }
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: aaDhuSwitch.right; anchors.leftMargin: 20
+                        anchors.right: parent.right; anchors.rightMargin: 88
+                        spacing: 0
+
+                        Text {
+                            text: tr("Parked apps (Android Auto)")
+                            color: cTextStrong
+                            font.family: "HKMC_FONT_R"
+                            font.pixelSize: 29
+                            height: 40; verticalAlignment: Text.AlignVCenter
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 22
+                            width: parent.width
+                        }
+                        Text {
+                            text: aaDhu
+                                  ? tr("Enabled — official apps such as YouTube, only while parked")
+                                  : tr("Disabled — Android Auto sees the car's own name")
+                            color: aaDhu ? cAccent : cTextSub
+                            font.family: "HKMC_FONT_R"
+                            font.pixelSize: fs(20)
+                            height: 32; verticalAlignment: Text.AlignVCenter
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 17
+                            elide: Text.ElideRight
+                            width: parent.width
+                        }
+                    }
+
+                    Rectangle {
+                        id: aaDhuSwitch
+                        anchors.left: parent.left; anchors.leftMargin: 28
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 40; height: 40; radius: 8
+                        color: aaDhu ? cAccent : cSwitchOff
+                        border.width: 1
+                        border.color: aaDhu ? cAccent : cBtnBorder
+                        Loader { anchors.fill: parent; active: aaDhu; sourceComponent: usmCheckCanvasComp }
+                    }
+
+                    Rectangle {
+                        anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
+                        anchors.leftMargin: 20; anchors.rightMargin: 20
+                        height: 1; color: cDivider
+                    }
+
+                    Rectangle {
+                        anchors.right: parent.right; anchors.rightMargin: 24
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 38; height: 38; radius: 19; z: 2
+                        color: rowAaDhuHelpMa.pressed ? cBtnPressed : (appRoot.helpTopic === "aa_dhu" ? cAccent : cBtnBg)
+                        border.color: appRoot.helpTopic === "aa_dhu" ? cAccent : cBtnBorder
+                        border.width: 1
+                        Text {
+                            anchors.centerIn: parent
+                            text: "i"
+                            color: appRoot.helpTopic === "aa_dhu" ? "#FFFFFF" : cTextSub
+                            font.family: "HKMC_FONT_B"; font.pixelSize: 20
+                        }
+                    }
+                    MouseArea {
+                        id: rowAaDhuHelpMa
+                        width: 84; anchors.right: parent.right
+                        anchors.top: parent.top; anchors.bottom: parent.bottom; z: 3
+                        onClicked: { playBeep(); appRoot.selectHelp("aa_dhu"); }
+                    }
+
+                    MouseArea {
+                        id: rowAaDhuMa
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.rightMargin: 84; anchors.top: parent.top; anchors.bottom: parent.bottom
+                        onClicked: {
+                            playBeep();
+                            runAction(tr("Updating Android Auto setting..."), "/api/carplay/aa-dhu", "extra=" + (aaDhu ? "off" : "on"));
+                        }
                     }
                 }
                 // Row 3: Auto-Confirm Safety Disclaimer on boot

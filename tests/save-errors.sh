@@ -95,6 +95,7 @@ iap2/no_vht carplay_hotspot 40
 iap2/boot-ap.conf carplay_hotspot 24
 iap2/mute_pause mute_pause off
 iap2/multitouch multitouch off
+iap2/aa_dhu aa_dhu off
 iap2/scale.conf carplay_scale classic=default
 EOF
 }
@@ -119,7 +120,7 @@ printf '# mine\nfoo=1\n' > "$O/extra.conf"
 if [ "$(id -u)" != 0 ]; then
     : > "$O/vs_classic"; rm -f "$O/vs_apps" "$tmp/run/hudshim.off"
     chmod 555 "$O"
-    for a in carplay_mode=aa carplay_ultra=all carplay_ultra_style=apps carplay_dock=side carplay_dock=bottom carplay_corners=square mute_pause=on \
+    for a in carplay_mode=aa carplay_ultra=all carplay_ultra_style=apps carplay_dock=side carplay_dock=bottom carplay_corners=square mute_pause=on aa_dhu=on \
         carplay_autostart_on= carplay_hudshim_off= carplay_ev=plug=ccs1 carplay_ev=pack=off carplay_scale=ultra=large; do
         r=$(ctl "${a%%=*}" "${a#*=}")
         case "$r" in *'"error":"save_failed","message":"N'*) ;; *) fail "$a, not writable: $r" ;; esac

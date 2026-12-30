@@ -97,6 +97,11 @@ Everything related to wireless phone projection, screen layout, startup speed, a
     - **`180` / `200`:** Balanced — noticeably more map room than stock while keeping large tap targets.
     - **`Stock` (`240`) / `280`:** Factory large / extra-large text and icons.
   - *Applies live in ~2 seconds (wireless Android Auto automatically reconnects at the new scale without rebooting).*
+- **Parked apps (Android Auto) (`ON` / `OFF`, off by default, experimental):**
+  - **What it does:** Shows official parked apps such as YouTube and Layby in Android Auto, **while stationary or charging only**. The car reports itself to Android Auto as Google's Desktop Head Unit instead of with its own make and model.
+  - **Good to know:** Driving restrictions are not touched: video stops as soon as the car moves. Needs an addioCable version with this feature (the same as its USB markers `aa-dhu-on` / `aa-dhu-off`), and works only while Google accepts this name.
+  - **An app does not appear?** The phone can keep its earlier answer. Forget the car in Android Auto on the phone and pair again. If the app is still missing, restart the phone and the car's screen.
+  - *Applies live in ~2 seconds (wireless Android Auto reconnects by itself).*
 - **Dual Navigation (`ON` / `OFF`):**
   - **What it does:** Normally, starting a route in Waze / Google Maps / Apple Maps cancels any active route in Hyundai/Kia's built-in navigation (and vice versa). Turning **Dual Navigation ON** lets **both run at the same time** (for example: Waze on the main screen + built-in Hyundai navigation running for speed-camera alerts or OEM battery preconditioning).
 - **Pause music while muted (`ON` / `OFF`, off by default):**
@@ -256,6 +261,7 @@ If you installed **standalone `addioCable`** (without `IONIQ Tools`), wireless C
 | `vs-classic` / `vs-apps` / `vs-ultra` | Picks CarPlay Climate Style: `Classic` bottom bar, `Apps` icons, or `Ultra` *(for `vs-ultra`, Forget This Car on iPhone & re-pair with mobile data on)* | Reconnect / Re-pair |
 | `corners-on` / `corners-off` | Switches CarPlay between edge-to-edge **Square** corners (`corners-on`) and stock **Rounded** corners (`corners-off`) | Reconnect phone |
 | `aa-dpi-160` *(any `80`..`400`)* / `aa-dpi-stock` | Sets Android Auto screen scale/DPI (`160` = sharp 12.3" sweet spot; `aa-dpi-stock` restores factory `240`) | No (~2 s reconnect) |
+| `aa-dhu-on` / `aa-dhu-off` | Shows official parked apps such as YouTube and Layby in Android Auto **while stationary or charging only** (experimental, off by default) | No (~2 s reconnect) |
 | `dual-nav-on` / `dual-nav-off` | Lets built-in car navigation and CarPlay/AA navigation run at the same time | No |
 | `tbt-phone` / `tbt-onboard` | Chooses whether Phone maps or Built-in Navigation draws Turn-by-Turn arrows on the cluster & HUD | No |
 | `swrc-swap-on` / `swrc-swap-off` | Flips steering-wheel track toggle so **Up = Next Track** and **Down = Previous Track** | No |

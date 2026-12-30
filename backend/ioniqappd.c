@@ -938,6 +938,8 @@ static void handle_client(int cfd) {
         action = "carplay_scale";
     } else if (strcmp(path, "/api/carplay/aa-dpi") == 0) {
         action = "aa_dpi";
+    } else if (strcmp(path, "/api/carplay/aa-dhu") == 0) {
+        action = "aa_dhu";
     } else if (strcmp(path, "/api/ssh/enable") == 0) {
         action = "ssh_enable";
     } else if (strcmp(path, "/api/ssh/disable") == 0) {

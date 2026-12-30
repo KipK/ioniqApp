@@ -1200,6 +1200,7 @@ build_tier12_status_json() {
     mute_pause=false; [ -f "$(mute_pause_file)" ] && mute_pause=true
     multitouch=false; [ -f "$(multitouch_file)" ] && multitouch=true
     aa_dpi=$(read_aa_dpi)
+    aa_dhu=false; aa_dhu_on && aa_dhu=true
     hudshim_active=false
     _mm_pids=$(pidof micommanager_userspace 2>/dev/null || true)
     _mmp=${_mm_pids%% *}
@@ -1441,13 +1442,13 @@ build_tier12_status_json() {
     jesc_var bl_usb
     jesc_var bl_target
 
-    T12_JSON=$(printf '"vehicle":{"setting":"%s","type":"%s","ev":%s,"pitch":"%s"},"precond":{"running":%s,"auto":%s,"min_soc":%d,"max_min":%d,"elapsed_s":%d,"max_s":%d},"fastboot":{"enabled":%s,"active":%s},"autoproj":{"enabled":%s,"watcher":%s},"ota":{"enabled":%s,"watcher":%s,"client_state":"%s","last_check":"%s"},"hudshim_active":%s,"swrc_swap":%s,"dual_nav":%s,"tbt_onboard":%s,"mute_pause":%s,"multitouch":%s,"aa_dpi":%d,"starkey":{"mode":"%s","wheel_mode":"%s","map_mode":"%s","nav_mode":"%s","media_mode":"%s","mode_mode":"%s","watcher":%s,"toggle":%s},"sli":{"mode":"%s","watcher":%s,"last_event":"%s"},"faw":{"enabled":%s,"last_event":"%s"},"lka":{"mode":"%s","last_event":"%s"},"hud":{"mode":"%s","offset":%d,"day":%d,"night":%d,"last_event":"%s"},"autoheat":%s,"rclimate":{"seats":"%s","seats_heat":"%s","seats_vent":"%s","vent_only":"%s","vent_fan":%d,"recirc":"%s","min_min":%d,"max_min":%d,"extend":"%s","log_enabled":%s,"watcher":%s},"statusbar":{"enabled":%s,"bound":%s},"evpanel":{"enabled":%s,"bound":%s,"slot":"%s","hero":%d},"fuelpanel":{"slot":"%s","bound":%s,"running":%s,"service_km":"%s","svc":%s,"drives":"%s"},"drivedata":{"on":%s,"running":%s,"fuel":%s,"price":"%s"},"canlog":{"running":%s,"file":"%s","lines":%d,"size_bytes":%d},"radiolog":{"running":%s,"file":"%s","size_bytes":%d},"bootlogo":{"preset":"%s","mounted":%s,"cached_bytes":%d,"usb_mp4":"%s","target":"%s"}' \
+    T12_JSON=$(printf '"vehicle":{"setting":"%s","type":"%s","ev":%s,"pitch":"%s"},"precond":{"running":%s,"auto":%s,"min_soc":%d,"max_min":%d,"elapsed_s":%d,"max_s":%d},"fastboot":{"enabled":%s,"active":%s},"autoproj":{"enabled":%s,"watcher":%s},"ota":{"enabled":%s,"watcher":%s,"client_state":"%s","last_check":"%s"},"hudshim_active":%s,"swrc_swap":%s,"dual_nav":%s,"tbt_onboard":%s,"mute_pause":%s,"multitouch":%s,"aa_dhu":%s,"aa_dpi":%d,"starkey":{"mode":"%s","wheel_mode":"%s","map_mode":"%s","nav_mode":"%s","media_mode":"%s","mode_mode":"%s","watcher":%s,"toggle":%s},"sli":{"mode":"%s","watcher":%s,"last_event":"%s"},"faw":{"enabled":%s,"last_event":"%s"},"lka":{"mode":"%s","last_event":"%s"},"hud":{"mode":"%s","offset":%d,"day":%d,"night":%d,"last_event":"%s"},"autoheat":%s,"rclimate":{"seats":"%s","seats_heat":"%s","seats_vent":"%s","vent_only":"%s","vent_fan":%d,"recirc":"%s","min_min":%d,"max_min":%d,"extend":"%s","log_enabled":%s,"watcher":%s},"statusbar":{"enabled":%s,"bound":%s},"evpanel":{"enabled":%s,"bound":%s,"slot":"%s","hero":%d},"fuelpanel":{"slot":"%s","bound":%s,"running":%s,"service_km":"%s","svc":%s,"drives":"%s"},"drivedata":{"on":%s,"running":%s,"fuel":%s,"price":"%s"},"canlog":{"running":%s,"file":"%s","lines":%d,"size_bytes":%d},"radiolog":{"running":%s,"file":"%s","size_bytes":%d},"bootlogo":{"preset":"%s","mounted":%s,"cached_bytes":%d,"usb_mp4":"%s","target":"%s"}' \
         "$VEHICLE_SETTING" "$VEHICLE_TYPE" "$VEHICLE_EV" "$VEH_PITCH" \
         "$pc_run" "$pc_auto" "$pc_min_soc" "$pc_max_min" "$pc_el" "$pc_max_s" \
         "$fb_en" "$fb_act" \
         "$ap_en" "$ap_w" \
         "$ota_en" "$ota_w" "$ota_cl" "$ota_last" \
-        "$hudshim_active" "$sk_swap" "$dual_nav" "$tbt_onboard" "$mute_pause" "$multitouch" "$aa_dpi" \
+        "$hudshim_active" "$sk_swap" "$dual_nav" "$tbt_onboard" "$mute_pause" "$multitouch" "$aa_dhu" "$aa_dpi" \
         "$sk_mode" "$sk_wheel" "$sk_map" "$sk_nav" "$sk_media" "$sk_modekey" "$sk_w" "$sk_tg" \
         "$sli_mode" "$sli_w" "$sli_last" \
         "$faw_en" "$faw_last" \
@@ -2391,6 +2392,44 @@ cmd_multitouch() {
     log "multitouch: $IQ_EXTRA"
     if [ "$_mpv" = true ]; then _mpm=$(msg multitouch_on); else _mpm=$(msg multitouch_off); fi
     printf '{"ok":true,"multitouch":%s,"message":"%s"}\n' "$_mpv" "$_mpm"
+}
+
+# Official parked apps in Android Auto (addioCable #199): the car is announced as Google's Desktop Head Unit. No copy in
+# $BASE: these are the files of addioCable's own aa-dhu-on / aa-dhu-off on the stick, and either one of them is enough.
+aa_dhu_file() {
+    if [ "${IONIQAPP_MOCK:-0}" = 1 ]; then echo "$BASE/mock_aa_dhu"; else echo "$OM_IAP2_DIR/aa_dhu"; fi
+}
+aa_dhu_on() { [ -f "$(aa_dhu_file)" ] || [ -f "$IAP2_RUN/aa.dhu" ]; }
+cmd_aa_dhu() {
+    _dh=$(aa_dhu_file)
+    _dh_was=false; aa_dhu_on && _dh_was=true
+    case "${IQ_EXTRA:-}" in
+        on)
+            mkdir -p "${_dh%/*}" 2>/dev/null || true
+            keep "$_dh" 1 || { save_failed; return; }
+            chmod 644 "$_dh" 2>/dev/null || true
+            chsmack -a '*' "$_dh" 2>/dev/null || true
+            if [ -d "$IAP2_RUN" ] && keep "$IAP2_RUN/aa.dhu" 1; then
+                chmod 644 "$IAP2_RUN/aa.dhu" 2>/dev/null || true
+                chsmack -a '*' "$IAP2_RUN/aa.dhu" 2>/dev/null || true
+            fi
+            _dhv=true ;;
+        off)
+            gone "$_dh" "$IAP2_RUN/aa.dhu" || { save_failed; return; }
+            _dhv=false ;;
+        *)
+            printf '{"ok":false,"error":"invalid_mode"}\n'
+            return ;;
+    esac
+    # The phone reads the names only when it connects
+    if [ "$_dhv" != "$_dh_was" ] && [ -d "$IAP2_RUN" ] && keep "$IAP2_RUN/aa.reconn" dhu; then
+        chmod 644 "$IAP2_RUN/aa.reconn" 2>/dev/null || true
+        chsmack -a '*' "$IAP2_RUN/aa.reconn" 2>/dev/null || true
+    fi
+    sync 2>/dev/null || true
+    log "aa_dhu: $IQ_EXTRA"
+    if [ "$_dhv" = true ]; then _dhm=$(msg aa_dhu_on); else _dhm=$(msg aa_dhu_off); fi
+    printf '{"ok":true,"aa_dhu":%s,"message":"%s"}\n' "$_dhv" "$_dhm"
 }
 
 cmd_carplay_theme() {
@@ -4861,6 +4900,7 @@ run_mock() {
         carplay_hotspot)   cmd_carplay_hotspot ;;
         mute_pause)        cmd_mute_pause ;;
         multitouch)        cmd_multitouch ;;
+        aa_dhu)            cmd_aa_dhu ;;
         carplay_scale)     cmd_carplay_scale ;;
         carplay_front)     cmd_carplay_front ;;
         carplay_wait)      cmd_carplay_wait ;;
@@ -6489,6 +6529,7 @@ case "$ACTION" in
     carplay_hotspot)       cmd_carplay_hotspot ;;
     mute_pause)            cmd_mute_pause ;;
     multitouch)            cmd_multitouch ;;
+    aa_dhu)                cmd_aa_dhu ;;
     carplay_scale)         cmd_carplay_scale ;;
     ssh_enable)            cmd_ssh_enable ;;
     ssh_disable)           cmd_ssh_disable ;;
