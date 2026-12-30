@@ -262,6 +262,27 @@ static void finish_client_socket(int cfd) {
     close(cfd);
 }
 
+/* Home and the status bar ask these two for as long as they are on the screen, about 5 times a second together. They
+ * only read small files, so a new process for each is more work than the answer. Nothing here may wait: only a request
+ * that is there in full and has no body, everything else gets a process of its own. */
+static int is_quick_poll(int cfd) {
+    static const char *const quick[] = { "GET /api/starkey/poll HTTP/", "GET /api/carplay/opening HTTP/" };
+    char b[2048];
+    struct pollfd pfd = { .fd = cfd, .events = POLLIN };
+    if (poll(&pfd, 1, 5) != 1) return 0;
+    ssize_t n = recv(cfd, b, sizeof(b) - 1, MSG_PEEK | MSG_DONTWAIT);
+    if (n < 4) return 0;
+    b[n] = '\0';
+    if (memcmp(b + n - 4, "\r\n\r\n", 4) != 0) return 0;
+    for (ssize_t i = 0; i + 8 < n; i++) {
+        if (b[i] == '\n' && strncasecmp(b + i + 1, "Content-", 8) == 0) return 0;
+    }
+    for (size_t i = 0; i < sizeof(quick) / sizeof(quick[0]); i++) {
+        if (strncmp(b, quick[i], strlen(quick[i])) == 0) return 1;
+    }
+    return 0;
+}
+
 typedef enum {
     CTL_OK = 0,
     CTL_ERR = 1,
@@ -1447,6 +1468,13 @@ int main(int argc, char **argv) {
 
         while (waitpid(-1, NULL, WNOHANG) > 0) {
             if (active_workers > 0) active_workers--;
+        }
+
+        if (is_quick_poll(cfd)) {
+            handle_client(cfd);
+            shutdown(cfd, SHUT_WR);    /* the request is read to its end, so close() sends no reset */
+            close(cfd);
+            continue;
         }
 
         if (active_workers >= MAX_WORKERS) {

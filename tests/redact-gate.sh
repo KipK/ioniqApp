@@ -59,6 +59,7 @@ uuid=12345678-1234-1234-1234-123456789abc
 usb_transport_identifier: Some("00008120-001122334455")
 SerialNumber=ABC123XYZ
 SerialNumber = ABC123XYZ
+[  441.071351] usb 1-1: SerialNumber: ABC123XYZ
 hud: after Some("Main Street")
 hud: road Some("Main Street")
 hud: destination Some("Home")

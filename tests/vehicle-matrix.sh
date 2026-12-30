@@ -241,5 +241,6 @@ grep -q 'wantRebuild' ui/HomeTiles.qml || fail "HomeTiles.qml missing queued reb
 grep -q 'chsmack -a "\*" /rw_data/eco-home-tiles' ui/HomeTiles.sh || fail "HomeTiles.sh missing Smack '*' on /rw_data/eco-home-tiles"
 grep -q 'd\.settings\.detected_brand === "genesis"' ui/IoniqControlApp.qml || fail "IoniqControlApp.qml fetchStatus missing genesis"
 grep -q 'b === "genesis"' ui/IoniqControlApp.qml || fail "IoniqControlApp.qml readBrandFallback missing genesis"
+grep -q 'm.canType !== 0' ui/IoniqSplitPanel.qml || fail "IoniqSplitPanel.qml missing 2D E_CAN_2 consumptionPwr guard (#132)"
 
 echo "tests/vehicle-matrix.sh: ALL 10 VEHICLES PASS"

@@ -541,7 +541,11 @@ Item {
         if (root.b.heat > 0) h = root.b.heat / 1000
         else if (root.b.heat === 0) h = Math.max(0, (m ? m.batteryPwrInstant : o.bcw) || 0) / 1000
         root.heater = noCar && root.b.heat === undefined && o.htw === undefined && o.bcw === undefined ? null : h
-        root.clim = root.kw(m ? m.consumptionPwr : -1, o.clw)
+        // ElectricityUseWidgetModel initializes consumptionPwr to 0 (not -1) and AppHomeScreen
+        // never updates it on 2D CAN (E_CAN_2, canType === 0), so only trust 0 from a live 3D widget.
+        var climLive = (m && m.canType !== 0 && (m.consumptionPwr > 0 || m.electricPwrInstant >= 0 || m.drivingPwrInstant > -512))
+                       ? m.consumptionPwr : -1
+        root.clim = root.kw(climLive, o.clw)
         root.elec = root.kw(m ? m.electricPwrInstant : -1, o.elw)
         root.now = root.chg
                    ? (root.b.pnet > 0 ? -root.b.pnet : root.dc.actualKw !== null ? -root.dc.actualKw : (root.b.pkw === undefined ? null : -root.b.pkw))

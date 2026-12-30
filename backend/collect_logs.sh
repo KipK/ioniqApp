@@ -273,7 +273,7 @@ redact_stream() {
         gsub(/(wps_uuid|uuid)[[:space:]]*=[[:space:]]*[0-9A-Fa-f-]+/, "uuid=<UUID-REDACTED>", str)
         # iPhoneInfo of iap2bt: the USB identifier of the iPhone is its UDID
         gsub(/usb_transport_identifier[[:space:]]*[:=][[:space:]]*(Some\()?"?[0-9A-Fa-f-]+"?\)?/, "usb_transport_identifier: <UDID-REDACTED>", str)
-        gsub(/SerialNumber[[:space:]]*=[[:space:]]*[^[:space:],;]+/, "SerialNumber=<SERIAL-REDACTED>", str)
+        gsub(/SerialNumber[[:space:]]*[:=][[:space:]]*[^[:space:],;]+/, "SerialNumber=<SERIAL-REDACTED>", str)
         return str
     }
     function mask_key_val(str, key_re, tag,    out, m, eqp, brp, q1, sq1, head) {
